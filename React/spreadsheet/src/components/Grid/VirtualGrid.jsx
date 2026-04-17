@@ -34,11 +34,11 @@ export const VirtualGrid = ({
   }, []);
 
   const getLeft = (c) => {
-  let left = 0;
-  for (let i = 1; i < c; i++) {
-    left += (colWidths[i] || COL_WIDTH);
-  }
-  return left;
+    let left = 0;
+    for (let i = 1; i < c; i++) {
+      left += (colWidths[i] || COL_WIDTH);
+    }
+    return left;
   };
 
   useEffect(() => {
@@ -289,8 +289,8 @@ export const VirtualGrid = ({
                       height: ROW_HEIGHT,
                       borderRight: '1px solid var(--border)',
                       borderBottom: '1px solid var(--border)',
-                      border: isAnchor ? '2px solid #0078ff' : '1px solid var(--border)', // ✅ ADD
-                      zIndex: isAnchor ? 5 : 1, // ✅ ADD
+                      border: isAnchor ? '2px solid #0078ff' : '1px solid var(--border)',
+                      zIndex: isAnchor ? 5 : 1,
                       backgroundColor: inSel ? 'rgba(0,120,255,0.12)' : 'var(--surface)',
                       display: 'flex',
                       alignItems: 'center',

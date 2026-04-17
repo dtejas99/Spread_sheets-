@@ -1,0 +1,321 @@
+/* Excel-like Ribbon Toolbar */
+.excel-ribbon {
+  background: #ffffff;
+  border-bottom: 1px solid #c8c8c8;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  font-family: 'Segoe UI', 'Calibri', sans-serif;
+  flex-shrink: 0;
+}
+
+/* Ribbon Tabs */
+.ribbon-tabs {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: #f8f8f8;
+  border-bottom: 1px solid #d0d0d0;
+  gap: 2px;
+}
+
+.tab {
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5a5a5a;
+  cursor: pointer;
+  border-radius: 3px 3px 0 0;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab i {
+  font-size: 14px;
+}
+
+.tab:hover {
+  background: #e8e8e8;
+  color: #333;
+}
+
+.tab.active {
+  background: white;
+  color: #217346;
+  border-bottom: 2px solid #217346;
+}
+
+/* Ribbon Content */
+.ribbon-content {
+  padding: 8px 12px;
+  background: white;
+  min-height: 88px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.ribbon-container {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  min-width: min-content;
+}
+
+.ribbon-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 90px;
+  border-right: 1px solid #e0e0e0;
+  padding-right: 20px;
+}
+
+.ribbon-group:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.group-buttons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.group-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #666;
+  text-align: center;
+}
+
+/* Ribbon Buttons */
+.ribbon-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #444;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+  font-weight: 500;
+  white-space: nowrap;
+  position: relative;
+}
+
+.ribbon-btn:hover {
+  background: #e8f0fe;
+  color: #217346;
+}
+
+.ribbon-btn.active {
+  background: #e8f0fe;
+  color: #217346;
+}
+
+.ribbon-btn.large {
+  padding: 8px 14px;
+  flex-direction: column;
+}
+
+.ribbon-btn.large i {
+  font-size: 20px;
+}
+
+.ribbon-btn.small {
+  padding: 4px 8px;
+}
+
+.ribbon-btn i {
+  font-size: 16px;
+}
+
+.ribbon-btn span {
+  font-size: 11px;
+}
+
+/* Color Button */
+.ribbon-btn.color-btn {
+  position: relative;
+  flex-direction: column;
+  padding: 4px 8px;
+}
+
+.color-indicator {
+  width: 20px;
+  height: 3px;
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+
+/* Select Dropdowns */
+.ribbon-select {
+  padding: 4px 8px;
+  border: 1px solid #d0d0d0;
+  border-radius: 3px;
+  font-size: 11px;
+  background: white;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ribbon-select.small {
+  width: 50px;
+}
+
+.ribbon-select:hover {
+  border-color: #217346;
+}
+
+/* Dropdown Menu */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 180px;
+  z-index: 1000;
+  display: none;
+  margin-top: 2px;
+}
+
+.dropdown:hover .dropdown-menu {
+  display: block;
+}
+
+.dropdown-menu div {
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+  white-space: nowrap;
+}
+
+.dropdown-menu div:hover {
+  background: #e8f0fe;
+  color: #217346;
+}
+
+/* Color Picker */
+.color-picker {
+  position: relative;
+  display: inline-block;
+}
+
+.color-palette {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(8, 24px);
+  gap: 4px;
+  z-index: 1000;
+  display: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 2px;
+}
+
+.color-picker:hover .color-palette {
+  display: grid;
+}
+
+.color-palette div {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid #ddd;
+}
+
+.color-palette div:hover {
+  transform: scale(1.1);
+  border-color: #333;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* Separator */
+.separator {
+  width: 1px;
+  height: 24px;
+  background: #d0d0d0;
+  margin: 0 4px;
+}
+
+/* Button Group Vertical */
+.btn-group-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.btn-group-vertical .ribbon-btn {
+  padding: 4px 8px;
+}
+
+/* Scrollbar */
+.ribbon-content::-webkit-scrollbar {
+  height: 6px;
+}
+
+.ribbon-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.ribbon-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.ribbon-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .ribbon-group {
+    min-width: 70px;
+    padding-right: 12px;
+    gap: 4px;
+  }
+  
+  .ribbon-btn span:not(.ribbon-btn.large span) {
+    display: none;
+  }
+  
+  .ribbon-btn.large span {
+    display: inline;
+  }
+  
+  .tab span {
+    display: none;
+  }
+  
+  .tab i {
+    font-size: 16px;
+  }
+}
