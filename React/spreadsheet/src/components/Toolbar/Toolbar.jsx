@@ -13,6 +13,7 @@ const Toolbar = ({
   onReview = {},
   onView = {},
   currentCell,
+  cellFormats,   // ✅ ADD THIS
   cellData,
 }) => {
   const [activeTab, setActiveTab] = useState('home');
@@ -21,6 +22,7 @@ const Toolbar = ({
   const [boldActive, setBoldActive] = useState(false);
   const [italicActive, setItalicActive] = useState(false);
   const [underlineActive, setUnderlineActive] = useState(false);
+  const currentFormat = cellFormats?.get(currentCell) || {};
 
   const tabs = [
     { id: 'home',    label: 'Home' },
@@ -210,14 +212,14 @@ const Toolbar = ({
             <Btn icon="fa-minus" title="Decrease font size" small onClick={() => { const s = Math.max(6, parseInt(activeFontSize)-1); setActiveFontSize(String(s)); onFormat?.('fontSize', s); }} />
           </div>
           <div style={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-            <Btn icon="fa-bold"      title="Bold (Ctrl+B)"          small active={boldActive}
+            <Btn icon="fa-bold" title="Bold (Ctrl+B)" small active={currentFormat.bold}
               onClick={() => { setBoldActive(v => !v); onFormat?.('bold', !boldActive); }} />
             <Btn icon="fa-italic"    title="Italic (Ctrl+I)"        small active={italicActive}
               onClick={() => { setItalicActive(v => !v); onFormat?.('italic', !italicActive); }} />
             <Btn icon="fa-underline" title="Underline (Ctrl+U)"     small active={underlineActive}
               onClick={() => { setUnderlineActive(v => !v); onFormat?.('underline', !underlineActive); }} />
-            <Btn icon="fa-strikethrough" title="Strikethrough"      small onClick={() => onFormat?.('strikethrough', true)} />
-            <Sep />
+            <Btn icon="fa-strikethrough" title="Strikethrough" small active={currentFormat.strikethrough}
+              onClick={() => onFormat?.('strikethrough', !currentFormat.strikethrough)}/>
             <div title="Fill color" style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
               <label style={{
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1,
@@ -227,7 +229,7 @@ const Toolbar = ({
                 <i className="fas fa-fill-drip" style={{ fontSize: 11 }} />
                 <input type="color" style={{ width: 0, height: 0, opacity: 0, position: 'absolute' }}
                   onChange={e => onFormat?.('fillColor', e.target.value)} />
-                <div style={{ width: 14, height: 3, background: 'var(--accent)', borderRadius: 1 }} />
+                <div style={{ width: 14, height: 3, background: currentFormat.fillColor || 'transparent', borderRadius: 1 }} />
               </label>
             </div>
             <div title="Font color" style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
@@ -237,9 +239,29 @@ const Toolbar = ({
                 justifyContent: 'center',
               }}>
                 <i className="fas fa-font" style={{ fontSize: 11 }} />
-                <input type="color" defaultValue="#000000" style={{ width: 0, height: 0, opacity: 0, position: 'absolute' }}
-                  onChange={e => onFormat?.('fontColor', e.target.value)} />
-                <div style={{ width: 14, height: 3, background: '#000', borderRadius: 1 }} />
+
+                {/* 🔥 controlled input */}
+                <input
+                  type="color"
+                  value={currentFormat.fontColor || '#000000'}   // ✅ IMPORTANT
+                  onChange={e => onFormat?.('fontColor', e.target.value)}
+                  style={{
+                    width: 0,
+                    height: 0,
+                    opacity: 0,
+                    position: 'absolute'
+                  }}
+                />
+
+                {/* 🔥 dynamic preview */}
+                <div
+                  style={{
+                    width: 14,
+                    height: 3,
+                    background: currentFormat.fontColor || '#000000',  // ✅ FIXED
+                    borderRadius: 1
+                  }}
+                />
               </label>
             </div>
           </div>

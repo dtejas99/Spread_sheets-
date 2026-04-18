@@ -21,6 +21,8 @@ const AIPanel = ({ isOpen, onClose, cellData, anchor, sel, displayValue }) => {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
+  
+  
 
   useEffect(() => {
     if (isOpen && textareaRef.current) {
@@ -536,21 +538,32 @@ function App() {
 
   // ==================== FORMATTING FUNCTIONS ====================
   const applyFormatToSelection = useCallback((formatType, value) => {
-    if (!sel) return;
-    
-    setCellFormats(prev => {
-      const newFormats = new Map(prev);
+  setCellFormats(prev => {
+    const newFormats = new Map(prev);
+
+    if (!sel && anchor) {
+      newFormats.set(anchor, {
+        ...(newFormats.get(anchor) || {}),
+        [formatType]: value
+      });
+    }
+
+    if (sel) {
       for (let r = sel.r1; r <= sel.r2; r++) {
         for (let c = sel.c1; c <= sel.c2; c++) {
           const ref = cid(r, c);
-          const currentFormat = newFormats.get(ref) || {};
-          currentFormat[formatType] = value;
-          newFormats.set(ref, currentFormat);
+
+          newFormats.set(ref, {
+            ...(newFormats.get(ref) || {}),
+            [formatType]: value
+          });
         }
       }
-      return newFormats;
-    });
-  }, [sel]);
+    }
+
+    return new Map(newFormats); // 🔥 IMPORTANT
+  });
+}, [sel, anchor]);
 
   const handleFormat = useCallback((type, value) => {
     applyFormatToSelection(type, value);
@@ -924,38 +937,40 @@ function App() {
 
         {/* Toolbar with all features */}
         <Toolbar
-          onFormat={handleFormat}
-          onAIToggle={() => setShowAI(v => !v)}
-          aiPanelOpen={showAI}
-          onCellAction={{
-            copy: doCopy,
-            cut: () => { doCopy(); clearSelection(); },
-            paste: () => doPaste('all'),
-            clear: clearSelection,
-            insertRow: insertRow,
-            insertCol: insertCol,
-            merge: () => console.log('Merge'),
-          }}
-          onFormula={{ 
-            autoSum: autoSum, 
-            insertFunction: () => console.log('Insert Function') 
-          }}
-          onData={{
-            sortAZ: () => handleSort('asc'),
-            sortZA: () => handleSort('desc'),
-            filter: () => console.log('Filter'),
-            clearFilter: () => console.log('Clear Filter'),
-          }}
-          onInsert={{
-            chart: () => setShowChart(true),
-            pivotTable: () => console.log('PivotTable'),
-            table: () => console.log('Table'),
-          }}
-          onReview={{}}
-          onView={{}}
-          currentCell={anchor}
-          cellData={cellData}
-        />
+
+  onFormat={handleFormat}
+  cellFormats={cellFormats}
+  currentCell={anchor}
+  onAIToggle={() => setShowAI(v => !v)}
+  aiPanelOpen={showAI}
+  onCellAction={{
+    copy: doCopy,
+    cut: () => { doCopy(); clearSelection(); },
+    paste: () => doPaste('all'),
+    clear: clearSelection,
+    insertRow: insertRow,
+    insertCol: insertCol,
+    merge: () => console.log('Merge'),
+  }}
+  onFormula={{ 
+    autoSum: autoSum, 
+    insertFunction: () => console.log('Insert Function') 
+  }}
+  onData={{
+    sortAZ: () => handleSort('asc'),
+    sortZA: () => handleSort('desc'),
+    filter: () => console.log('Filter'),
+    clearFilter: () => console.log('Clear Filter'),
+  }}
+  onInsert={{
+    chart: () => setShowChart(true),
+    pivotTable: () => console.log('PivotTable'),
+    table: () => console.log('Table'),
+  }}
+  onReview={{}}
+  onView={{}}
+  cellData={cellData}
+/>
 
         {/* Formula Bar */}
         <div className="smp-fxbar">
@@ -1000,14 +1015,22 @@ function App() {
         </div>
 
         {/* Grid */}
-        <VirtualGrid
-          cellData={cellData} anchor={anchor} sel={sel} editing={editing}
-          onCellMouseDown={onCellMouseDown} onCellDblClick={onCellDblClick}
-          onCellInput={onCellInput} onCellKeyDown={onCellKeyDown} onCellBlur={onCellBlur}
-          onColHdrMouseDown={onColHdrMouseDown} onRowHdrMouseDown={onRowHdrMouseDown}
-          onContextMenu={onContextMenu} scrollRef={gridScrollRef}
-        />
-
+  <VirtualGrid
+  cellData={cellData}
+  cellFormats={cellFormats}
+  anchor={anchor}
+  sel={sel}
+  editing={editing}
+  onCellMouseDown={onCellMouseDown}
+  onCellDblClick={onCellDblClick}
+  onCellInput={onCellInput}
+  onCellKeyDown={onCellKeyDown}
+  onCellBlur={onCellBlur}
+  onColHdrMouseDown={onColHdrMouseDown}
+  onRowHdrMouseDown={onRowHdrMouseDown}
+  onContextMenu={onContextMenu}
+  scrollRef={gridScrollRef}
+/>
         {/* Bottom Sheet Tabs */}
         <SheetTabs
           sheets={currentWb?.sheets || [{ id: 'sheet1', name: 'Sheet1' }]}
@@ -1072,6 +1095,7 @@ function App() {
             )}
             <button style={greenBtn} onClick={isRegister ? handleRegister : handleLogin}>
               {isRegister ? 'Register' : 'Login'}
+              <br></br>
             </button>
             <p style={{ marginTop: 15 }}>
               {isRegister ? 'Have an account?' : 'New user?'}
@@ -1079,7 +1103,7 @@ function App() {
                 {isRegister ? 'Login' : 'Register'}
               </span>
             </p>
-            <button onClick={() => setShowLogin(false)} style={{ marginTop: 10, background: 'transparent', border: 'none', cursor: 'pointer', color: '#888' }}>Close</button>
+            <button onClick={() => setShowLogin(false)} style={{ marginTop: 10, background: 'transparent', border: 'none', cursor: 'pointer', color: '#888' }}><strong>Close</strong></button>
           </div>
         </div>
       )}

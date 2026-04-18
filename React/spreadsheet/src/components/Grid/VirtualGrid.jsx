@@ -4,8 +4,9 @@ import { MAX_ROWS, MAX_COLS, ROW_HEIGHT, COL_WIDTH, HEADER_WIDTH, HEADER_HEIGHT 
 import { n2c, cid, pref, isNum } from '../../utils/cellUtils';
 import { useFormulaEngine } from '../../hooks/useFormulaEngine';
 
-export const VirtualGrid = ({ 
-  cellData, anchor, sel, editing, 
+export const VirtualGrid = ({
+  cellData, cellFormats, anchor, sel, editing,
+  mergedCells,   // 🔥 ADD THIS
   onCellMouseDown, onCellDblClick, onCellInput, onCellKeyDown, onCellBlur,
   onColHdrMouseDown, onRowHdrMouseDown, onContextMenu, scrollRef 
 }) => {
@@ -77,6 +78,13 @@ export const VirtualGrid = ({
     onCellInput(e, ref);
   };
 
+  const getMergedCell = (r, c) => {
+    return mergedCells?.find(m =>
+      r >= m.r1 && r <= m.r2 &&
+      c >= m.c1 && c <= m.c2
+    );
+  };
+
   useEffect(() => {
     if (editing && anchor) {
       const input = inputRefs.current[anchor];
@@ -118,6 +126,7 @@ export const VirtualGrid = ({
       startWidth: getColWidth(col)
     };
   };
+
 
   useEffect(() => {
     const handleMove = (e) => {
@@ -269,12 +278,15 @@ export const VirtualGrid = ({
                 const c = startCol + ci;
                 if (c < 1 || c > MAX_COLS) return null;
                 const ref       = cid(r, c);
+                const merged = getMergedCell(r, c); 
                 const raw       = cellData.get(ref) || "";
+                if (merged && merged.anchor !== ref) return null;
                 const isAnchor  = anchor === ref;
                 const inSel     = isInSel(r, c);
                 const isEditing = isAnchor && editing;
                 const displayVal = getCellDisplay(ref, isEditing, raw);
                 const numClass   = !isEditing && isNum(displayVal) ? " num" : "";
+                const format = cellFormats?.get(ref) || {};
 
                 return (
                   <div
@@ -285,13 +297,37 @@ export const VirtualGrid = ({
                       position: 'absolute',
                       left: getLeft(c),
                       top: (r - 1) * ROW_HEIGHT,
-                      width: getColWidth(c),
-                      height: ROW_HEIGHT,
+                      width: merged
+                        ? Array.from({ length: merged.c2 - merged.c1 + 1 })
+                          .map((_, i) => getColWidth(merged.c1 + i))
+                          .reduce((a, b) => a + b, 0)
+                        : getColWidth(c),
+
+                      height: merged
+                        ? (merged.r2 - merged.r1 + 1) * ROW_HEIGHT
+                        : ROW_HEIGHT,
+
                       borderRight: '1px solid var(--border)',
                       borderBottom: '1px solid var(--border)',
                       border: isAnchor ? '2px solid #0078ff' : '1px solid var(--border)',
                       zIndex: isAnchor ? 5 : 1,
-                      backgroundColor: inSel ? 'rgba(0,120,255,0.12)' : 'var(--surface)',
+
+                      backgroundColor: format.fillColor || 'var(--surface)',
+                      fontWeight: format.bold ? 'bold' : 'normal',
+                      fontStyle: format.italic ? 'italic' : 'normal',
+                      textDecoration:
+                        (format.underline ? 'underline ' : '') +
+                        (format.strikethrough ? 'line-through' : '') || 'none',
+                      color: format.fontColor || 'var(--text)',
+                      justifyContent:
+                        format.textAlign === 'center' ? 'center' :
+                          format.textAlign === 'right' ? 'flex-end' :
+                            'flex-start',
+
+                      boxShadow: inSel
+                        ? 'inset 0 0 0 2px rgba(0,120,255,0.6)'
+                        : 'none',
+
                       display: 'flex',
                       alignItems: 'center',
                       overflow: 'hidden',
@@ -338,13 +374,32 @@ export const VirtualGrid = ({
                         }
                       }}
                       style={{
-                        width: '100%', height: '100%',
-                        border: 'none', padding: '0 6px',
-                        background: 'transparent', outline: 'none',
+                        width: '100%',
+                        height: '100%',
+                        border: 'none',
+                        padding: '0 6px',
+
+                        // background already fixed ✅
+                        background: format.fillColor || 'transparent',
+                        textAlign: format.textAlign || 'left',
+
+                        outline: 'none',
                         fontFamily: "'DM Sans', sans-serif",
-                        fontSize: '12.5px', color: 'var(--text)',
+                        fontSize: '12.5px',
+                        color: 'var(--text)',
+
+                        // 🔥 ADD THIS LINE
+                        fontWeight: format.bold ? 'bold' : 'normal',
+                        fontStyle: format.italic ? 'italic' : 'normal',
+                        textDecoration:
+                          (format.underline ? 'underline ' : '') +
+                          (format.strikethrough ? 'line-through' : '') || 'none',
+                        color: format.fontColor || 'var(--text)',
                         pointerEvents: isEditing ? 'auto' : 'none',
-                        textAlign: numClass ? 'right' : 'left',
+                        textAlign:
+                          format.textAlign
+                            ? format.textAlign
+                            : (numClass ? 'right' : 'left'),
                         cursor: isEditing ? 'text' : 'cell'
                       }}
                     />
