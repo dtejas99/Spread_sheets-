@@ -599,9 +599,13 @@ const Toolbar = ({
 
       {/* Ribbon content */}
       <div style={{
-        display: 'flex', alignItems: 'stretch',
-        padding: '2px 6px', overflowX: 'auto',
-        height: 70, gap: 2,
+        display: 'flex',
+        alignItems: 'stretch',
+        padding: '2px 6px',
+        flexWrap: 'nowrap',     // 🔥 IMPORTANT
+        overflow: 'hidden',   // 🔥 remove scroll
+        height: 'auto',       // 🔥 allow expansion
+        gap: 4,
       }}>
         {renderContent()}
       </div>
